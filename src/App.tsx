@@ -231,7 +231,7 @@ function Game({
       })}
     />
   ) : null
-  const questStep = solved ? 'review' : journal.unlocked ? 'debug' : 'journal'
+  const questStep = solved ? 'complete' : journal.unlocked ? 'debug' : 'journal'
 
   function markEngaged() {
     setEngagedAt({ key: runKey, runIndex: keyHistory.length, ms: timer.elapsedMs })
