@@ -1,0 +1,141 @@
+{
+  "id": "009-no-tip",
+  "number": 9,
+  "kind": "code",
+  "title": "\"No tip\" still charges a 15% tip",
+  "character": "maya",
+  "difficulty": "easy",
+  "skill": "data-types",
+  "languageSpecific": null,
+  "ticket": {
+    "subject": "Customers who pick \"No tip\" are charged 15%",
+    "body": "Hi! We shipped tipping at checkout this morning and support already has three complaints. Customers who tap \"No tip\" are still charged a 15% tip. The strange part: picking 10% or 20% works, and not touching the tip at all gives the 15% default, which is what we want. Only \"No tip\" is wrong. Can someone take a look before the lunch rush? (Maya, Product)"
+  },
+  "briefing": "Today's skill is data types. When one specific value misbehaves and its neighbors don't, ask how the language treats that value. Tip: write down every value the function can receive (missing, 0, 10, 20) and what the code does with each one. (Priya)",
+  "lesson": "Zero is a real answer, not \"nothing\". Falling back to a default with || (JavaScript) or or (Python) replaces every falsy value, including 0. Check for \"missing\" explicitly with ?? or is None.",
+  "howToPrevent": "Use ?? in JavaScript and is None in Python when you mean \"not provided\". Add a test for 0 (and for the empty string, if it can happen) whenever a function has a default value.",
+  "whereItShowsUpAtWork": "Default settings, optional fields in forms and API responses, quantities, prices of 0, volume sliders at 0 and counts of 0 are all falsy. A \"default\" written with || or or quietly overrides the one value the user chose on purpose.",
+  "bonusTests": "A bonus test checks that a negative tip counts as no tip. Fixing the 0 case is not the whole story: a bad value from the app should never turn into a discount.",
+  "hypothesis": {
+    "where": [
+      "tipcents",
+      "tip_cents",
+      "tip",
+      "default",
+      "percent",
+      "||",
+      "or ",
+      "fallback"
+    ],
+    "why": [
+      "falsy",
+      "truthy",
+      "zero",
+      "0",
+      "||",
+      "or ",
+      "default",
+      "replace",
+      "missing",
+      "undefined",
+      "none",
+      "empty"
+    ],
+    "good": "Your hypothesis pointed at the default value and at the 0, which is exactly where the bug was. Noticing that only one value misbehaves is the clue that unlocks it.",
+    "partial": "You were close: part of your hypothesis matched the real cause. Notice which part you got right, because that instinct is worth trusting.",
+    "miss": "Your hunch was different from the real cause, and that is completely normal. Ruling things out is how debugging works. Compare your guess with the root cause above to sharpen your instincts for next time.",
+    "skipped": "You skipped the journal this time. Next time, even a one-line guess helps you debug faster, because it gives you something to confirm or rule out."
+  },
+  "languages": {
+    "js": {
+      "fileName": "tips.js",
+      "buggy": "js/buggy.js",
+      "solution": "js/solution.js",
+      "tests": "js/tests.js",
+      "hints": [
+        "Read the failing test 'a tip of 0% means no tip'. What tip do you expect, and what do you get? Then compare with the passing tests for 20% and for no tip at all. What is special about the value 0?",
+        "Log the fallback line: console.log(tipPercent, tipPercent || DEFAULT_TIP_PERCENT) and call tipCents(2000, 0) and tipCents(2000). Can the line tell \"the customer chose 0\" apart from \"nothing was chosen\"?",
+        "|| falls back whenever the left side is falsy, not only when it is missing. In JavaScript, 0 is falsy. But a tip of 0 is a real answer, not \"nothing\".",
+        "Use ??, which only falls back for null and undefined: tipPercent ?? DEFAULT_TIP_PERCENT. Then check the bonus: what does a tip of -10 do to the total?"
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "\\?\\?|[!=]==\\s*undefined|[!=]==?\\s*null|[!=]=\\s*null|typeof\\s+tipPercent",
+          "matches": true,
+          "feedback": "You now check for a missing value explicitly instead of letting 0 count as missing. That is the root cause: || and or fall back on every falsy value, and 0 is one of them."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "\\?\\?|[!=]==\\s*undefined|[!=]==?\\s*null|[!=]=\\s*null|typeof\\s+tipPercent",
+          "matches": false,
+          "feedback": "A tip of 0 is still being replaced by the default. Log the tip value and what the fallback line returns for 0 and for a missing tip. Does the line tell them apart?"
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "Math\\.max|<\\s*0|>\\s*0",
+          "matches": true,
+          "feedback": "Bonus find: you made sure a negative tip cannot reduce the total. Guarding the edges of your input is a great habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "Math\\.max|<\\s*0|>\\s*0",
+          "matches": false,
+          "feedback": "Tip: a tip of -10% currently gives a negative tip, which is a discount. The bonus test checks that it counts as no tip. Try limiting the percent to 0 or more."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 4
+      }
+    },
+    "python": {
+      "fileName": "tips.py",
+      "buggy": "python/buggy.py",
+      "solution": "python/solution.py",
+      "tests": "python/tests.py",
+      "hints": [
+        "Read the failing test 'a tip of 0 percent means no tip'. What tip do you expect, and what do you get? Then compare with the passing tests for 20 percent and for no tip at all. What is special about the value 0?",
+        "Print the fallback line: print(tip_percent, tip_percent or DEFAULT_TIP_PERCENT) and call tip_cents(2000, 0) and tip_cents(2000). Can the line tell \"the customer chose 0\" apart from \"nothing was chosen\"?",
+        "or falls back whenever the left side is falsy, not only when it is missing. In Python, 0 is falsy. But a tip of 0 is a real answer, not \"nothing\".",
+        "Check for a missing value explicitly: if tip_percent is None: tip_percent = DEFAULT_TIP_PERCENT. Then check the bonus: what does a tip of -10 do to the total?"
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "is\\s+None|is\\s+not\\s+None|[!=]=\\s*None",
+          "matches": true,
+          "feedback": "You now check for a missing value explicitly instead of letting 0 count as missing. That is the root cause: || and or fall back on every falsy value, and 0 is one of them."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "is\\s+None|is\\s+not\\s+None|[!=]=\\s*None",
+          "matches": false,
+          "feedback": "A tip of 0 is still being replaced by the default. Log the tip value and what the fallback line returns for 0 and for a missing tip. Does the line tell them apart?"
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "\\bmax\\(|<\\s*0|>\\s*0",
+          "matches": true,
+          "feedback": "Bonus find: you made sure a negative tip cannot reduce the total. Guarding the edges of your input is a great habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "\\bmax\\(|<\\s*0|>\\s*0",
+          "matches": false,
+          "feedback": "Tip: a tip of -10% currently gives a negative tip, which is a discount. The bonus test checks that it counts as no tip. Try limiting the percent to 0 or more."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 4
+      }
+    }
+  }
+}

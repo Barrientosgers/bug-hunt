@@ -1,0 +1,145 @@
+{
+  "id": "010-empty-ratings",
+  "number": 10,
+  "kind": "code",
+  "title": "New restaurants show \"NaN stars\"",
+  "character": "maya",
+  "difficulty": "easy",
+  "skill": "math",
+  "languageSpecific": null,
+  "ticket": {
+    "subject": "Restaurants with no reviews show \"NaN stars\"",
+    "body": "Hi! We onboarded ten new restaurants this week. On the app their cards say \"NaN stars\", and on the web version the whole restaurant list failed to load once. Restaurants that already have reviews look fine. What we want to show for a restaurant nobody has reviewed yet is \"No reviews yet\". (Maya, Product)"
+  },
+  "briefing": "Today's skill is math. When a calculation gives a strange result for just one kind of input, test the smallest input there is: the empty one. Tip: replace the variables in the formula with the real numbers from the failing case and do the arithmetic by hand. (Priya)",
+  "lesson": "An average divides by a count, and the count can be zero. Zero divided by zero is NaN in JavaScript and a crash in Python. Decide what \"no data\" means before you divide.",
+  "howToPrevent": "Handle the empty case first, before any math, and return something that means \"no data\" (null or None) instead of a made-up number. Add a test with an empty list for every function that averages, divides or picks the biggest of a list.",
+  "whereItShowsUpAtWork": "Averages, percentages, conversion rates, \"price per item\" and progress bars all divide by a count. New accounts, new restaurants and empty days are the first to hit a zero. They show up in production because test data is rarely empty.",
+  "bonusTests": "A bonus test checks that the average is rounded to one decimal place. Fixing the empty case is not the whole story: nobody wants to read \"4.333333333333333 stars\" on a restaurant card.",
+  "hypothesis": {
+    "where": [
+      "averagerating",
+      "average_rating",
+      "average",
+      "divide",
+      "division",
+      "length",
+      "len(",
+      "sum",
+      "reduce",
+      "ratinglabel",
+      "rating_label"
+    ],
+    "why": [
+      "zero",
+      "0",
+      "empty",
+      "divide",
+      "division",
+      "nan",
+      "no ratings",
+      "no reviews",
+      "nothing",
+      "length",
+      "len",
+      "crash",
+      "zerodivision"
+    ],
+    "good": "Your hypothesis pointed at the division and at the empty list, which is exactly where the bug was. Testing the smallest possible input is one of the best debugging habits there is.",
+    "partial": "You were close: part of your hypothesis matched the real cause. Notice which part you got right, because that instinct is worth trusting.",
+    "miss": "Your hunch was different from the real cause, and that is completely normal. Ruling things out is how debugging works. Compare your guess with the root cause above to sharpen your instincts for next time.",
+    "skipped": "You skipped the journal this time. Next time, even a one-line guess helps you debug faster, because it gives you something to confirm or rule out."
+  },
+  "languages": {
+    "js": {
+      "fileName": "ratings.js",
+      "buggy": "js/buggy.js",
+      "solution": "js/solution.js",
+      "tests": "js/tests.js",
+      "hints": [
+        "Read the failing test 'no ratings gives null'. What do you expect, and what do you get? Then look at the tests with real ratings, which pass. What is different about the input in the failing one?",
+        "Do the arithmetic by hand for an empty list. What is sum? What is ratings.length? Then console.log(sum, ratings.length, sum / ratings.length) and compare with your answer.",
+        "With no ratings, sum is 0 and the length is 0, so the code computes 0 / 0, which is NaN in JavaScript. The function needs to decide what \"no ratings\" means BEFORE it divides. The label code below it already expects null.",
+        "Return null at the top when ratings.length is 0, before the division. Then check the bonus: what does the average of 5, 4 and 4 look like on the card? Look at how many decimals there are."
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "length\\s*[!=]==?\\s*0|length\\s*[<>]=?\\s*[01]\\b|!\\s*ratings\\.length|ratings\\.length\\s*\\?",
+          "matches": true,
+          "feedback": "You handled the empty list before dividing. That is the root cause: with no ratings the code computed 0 divided by 0, which is NaN in JavaScript and a crash in Python."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "length\\s*[!=]==?\\s*0|length\\s*[<>]=?\\s*[01]\\b|!\\s*ratings\\.length|ratings\\.length\\s*\\?",
+          "matches": false,
+          "feedback": "The function still divides when there are no ratings. Do the arithmetic by hand for an empty list: what is the sum, what is the length, and what is the first divided by the second?"
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "Math\\.round|toFixed",
+          "matches": true,
+          "feedback": "Bonus find: you rounded the average, so cards show 4.3 instead of 4.333333333333333. Thinking about what the user actually sees is a real senior habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "Math\\.round|toFixed",
+          "matches": false,
+          "feedback": "Tip: an average of 5, 4 and 4 is 4.333333333333333 stars on the card. The bonus test checks that it is rounded to one decimal place. Try rounding the result."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 5
+      }
+    },
+    "python": {
+      "fileName": "ratings.py",
+      "buggy": "python/buggy.py",
+      "solution": "python/solution.py",
+      "tests": "python/tests.py",
+      "hints": [
+        "Read the failing test 'no ratings gives none'. What do you expect, and what do you get? Then look at the tests with real ratings, which pass. What is different about the input in the failing one?",
+        "Do the arithmetic by hand for an empty list. What is sum(ratings)? What is len(ratings)? Then print(sum(ratings), len(ratings)) and think about what sum / len would do with those two numbers.",
+        "With no ratings, the sum is 0 and the length is 0, so the code computes 0 / 0, which raises ZeroDivisionError in Python. The function needs to decide what \"no ratings\" means BEFORE it divides. The label code below it already expects None.",
+        "Return None at the top when there are no ratings (if not ratings:), before the division. Then check the bonus: what does the average of 5, 4 and 4 look like on the card? Look at how many decimals there are."
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "len\\(ratings\\)\\s*[!=]=\\s*0|len\\(ratings\\)\\s*[<>]=?\\s*[01]\\b|\\bnot\\s+ratings\\b|\\bif\\s+ratings\\b|\\bif\\s+len\\(ratings\\)",
+          "matches": true,
+          "feedback": "You handled the empty list before dividing. That is the root cause: with no ratings the code computed 0 divided by 0, which is NaN in JavaScript and a crash in Python."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "len\\(ratings\\)\\s*[!=]=\\s*0|len\\(ratings\\)\\s*[<>]=?\\s*[01]\\b|\\bnot\\s+ratings\\b|\\bif\\s+ratings\\b|\\bif\\s+len\\(ratings\\)",
+          "matches": false,
+          "feedback": "The function still divides when there are no ratings. Do the arithmetic by hand for an empty list: what is the sum, what is the length, and what is the first divided by the second?"
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "\\bround\\(",
+          "matches": true,
+          "feedback": "Bonus find: you rounded the average, so cards show 4.3 instead of 4.333333333333333. Thinking about what the user actually sees is a real senior habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "\\bround\\(",
+          "matches": false,
+          "feedback": "Tip: an average of 5, 4 and 4 is 4.333333333333333 stars on the card. The bonus test checks that it is rounded to one decimal place. Try rounding the result."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 5
+      }
+    }
+  }
+}
