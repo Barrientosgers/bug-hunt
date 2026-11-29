@@ -1,0 +1,139 @@
+{
+  "id": "006-cart-total",
+  "number": 6,
+  "kind": "code",
+  "title": "The first item in the cart is never charged",
+  "character": "maya",
+  "difficulty": "easy",
+  "skill": "loops",
+  "languageSpecific": null,
+  "ticket": {
+    "subject": "Cart total is missing the first item",
+    "body": "Hi! QA found something odd on staging. A cart with a burger ($9.50), two fries ($3.00 each) and a shake ($4.50) should total $20.00, but checkout shows $10.50. It looks like whatever is first in the cart is not being charged. I also tried a cart with just one item and the total was $0.00, which finance will not love. (Maya, Product)"
+  },
+  "briefing": "Today's skill is loops. When a total is a little short, ask which items the loop actually visits. Tip: do not trust the loop, watch it. Print the index and the item on every pass and compare that list with the list you handed in. (Priya)",
+  "lesson": "A loop over a list starts at index 0 and stops at length - 1. If one item is missing from the result, check which items the loop really visits, and print the index and the item to see it.",
+  "howToPrevent": "Loop over the items themselves (for...of in JavaScript, for item in items in Python) instead of managing an index by hand. Add a test with exactly one item, and one where the first item is the one that matters.",
+  "whereItShowsUpAtWork": "Skipped first rows in CSV imports (starting at 1 to skip a header that is not there), pagination that drops the first record of every page, and batch jobs that miss one record. Totals come out a little short, and nobody notices until finance compares numbers.",
+  "bonusTests": "A bonus test checks that an item with no quantity counts as 1. Fixing the loop start is not the whole story: real carts have items where the quantity was never filled in, and multiplying by a missing value gives NaN (JavaScript) or crashes (Python).",
+  "hypothesis": {
+    "where": [
+      "cartTotalCents",
+      "cart_total_cents",
+      "loop",
+      "for",
+      "index",
+      "range",
+      "start",
+      "first"
+    ],
+    "why": [
+      "index",
+      "start",
+      "skip",
+      "first",
+      "zero",
+      "0",
+      "off-by-one",
+      "range",
+      "never visits",
+      "miss"
+    ],
+    "good": "Your hypothesis pointed at the loop and at the first item, which is exactly where the bug was. Noticing which item goes missing is the fastest way to find a loop bug.",
+    "partial": "You were close: part of your hypothesis matched the real cause. Notice which part you got right, because that instinct is worth trusting.",
+    "miss": "Your hunch was different from the real cause, and that is completely normal. Ruling things out is how debugging works. Compare your guess with the root cause above to sharpen your instincts for next time.",
+    "skipped": "You skipped the journal this time. Next time, even a one-line guess helps you debug faster, because it gives you something to confirm or rule out."
+  },
+  "languages": {
+    "js": {
+      "fileName": "cart.js",
+      "buggy": "js/buggy.js",
+      "solution": "js/solution.js",
+      "tests": "js/tests.js",
+      "hints": [
+        "Read the failing test 'a cart with one item is charged for it'. What total do you expect, and what do you get? Then look at 'an empty cart totals zero', which passes. What do the failing tests have in common?",
+        "Watch the loop: add console.log(i, items[i]) inside it and call cartTotalCents with the ticket's three-item cart. Which items does it visit? Does that match the list you passed in?",
+        "Arrays start at index 0. A loop that begins at 1 never visits the first element. Compare the loop's starting value with the first index of an array.",
+        "Start the loop at 0 (for (let i = 0; ...)) or loop over the items directly with for (const item of items). Then check the bonus: what does an item with no quantity do to the total?"
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "let\\s+i\\s*=\\s*0|for\\s*\\(\\s*(const|let)\\s+\\w+\\s+of\\s+items|\\.reduce\\(|\\.forEach\\(",
+          "matches": true,
+          "feedback": "You made the loop visit every item, starting from the first one. That is the root cause: the loop began at index 1, so index 0 was never charged."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "let\\s+i\\s*=\\s*0|for\\s*\\(\\s*(const|let)\\s+\\w+\\s+of\\s+items|\\.reduce\\(|\\.forEach\\(",
+          "matches": false,
+          "feedback": "The loop still does not visit the first item. Print the index and the item on each pass and compare with the cart you passed in. Which one never shows up?"
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "\\?\\?\\s*1|\\|\\|\\s*1|quantity\\s*===\\s*undefined|typeof\\s+\\w+\\.quantity",
+          "matches": true,
+          "feedback": "Bonus find: you gave a missing quantity a default of 1, so a half-filled item does not poison the whole total. Thinking about messy real-world data is a great habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "\\?\\?\\s*1|\\|\\|\\s*1|quantity\\s*===\\s*undefined|typeof\\s+\\w+\\.quantity",
+          "matches": false,
+          "feedback": "Tip: an item with no quantity makes the total NaN (or crashes in Python). The bonus test checks that a missing quantity counts as 1. Try giving it a default."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 6
+      }
+    },
+    "python": {
+      "fileName": "cart.py",
+      "buggy": "python/buggy.py",
+      "solution": "python/solution.py",
+      "tests": "python/tests.py",
+      "hints": [
+        "Read the failing test 'a cart with one item is charged for it'. What total do you expect, and what do you get? Then look at 'an empty cart totals zero', which passes. What do the failing tests have in common?",
+        "Watch the loop: add print(i, items[i]) inside it and call cart_total_cents with the ticket's three-item cart. Which items does it visit? Does that match the list you passed in?",
+        "Lists start at index 0. range(1, len(items)) never produces 0, so the first item is never visited. Compare the loop's first index with the first index of a list.",
+        "Use range(len(items)) or loop over the items directly with for item in items. Then check the bonus: what happens to an item with no \"quantity\" key?"
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "range\\(\\s*0\\s*,|range\\(\\s*len\\(items\\)\\s*\\)|for\\s+\\w+\\s+in\\s+items|sum\\(",
+          "matches": true,
+          "feedback": "You made the loop visit every item, starting from the first one. That is the root cause: the loop began at index 1, so index 0 was never charged."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "range\\(\\s*0\\s*,|range\\(\\s*len\\(items\\)\\s*\\)|for\\s+\\w+\\s+in\\s+items|sum\\(",
+          "matches": false,
+          "feedback": "The loop still does not visit the first item. Print the index and the item on each pass and compare with the cart you passed in. Which one never shows up?"
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "\\.get\\(\\s*\"quantity\"\\s*,\\s*1|quantity\"\\]\\s*if|\"quantity\"\\s+in|\\bor\\s+1\\b",
+          "matches": true,
+          "feedback": "Bonus find: you gave a missing quantity a default of 1, so a half-filled item does not poison the whole total. Thinking about messy real-world data is a great habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "\\.get\\(\\s*\"quantity\"\\s*,\\s*1|quantity\"\\]\\s*if|\"quantity\"\\s+in|\\bor\\s+1\\b",
+          "matches": false,
+          "feedback": "Tip: an item with no quantity makes the total NaN (or crashes in Python). The bonus test checks that a missing quantity counts as 1. Try giving it a default."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 6
+      }
+    }
+  }
+}

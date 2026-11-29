@@ -1,0 +1,143 @@
+{
+  "id": "007-evening-orders",
+  "number": 7,
+  "kind": "code",
+  "title": "Dinner orders show up on tomorrow's report",
+  "character": "leo",
+  "difficulty": "easy",
+  "skill": "dates",
+  "languageSpecific": null,
+  "ticket": {
+    "subject": "Daily sales report is missing our busiest hours",
+    "body": "Hi! The owner of a restaurant in Chicago called. She says her daily sales report for March 5th looks way too small, and the orders from after 6pm are showing up on March 6th instead. Her first order of the morning is fine, it is only the evening rush that moves. She is so confused that she thinks the app is eating her dinner sales. (Leo, Customer Support)"
+  },
+  "briefing": "Today's skill is dates. When data lands on the wrong day only at certain hours, suspect time zones. Tip: write down one failing timestamp and convert it by hand. What time is it for the person who placed the order, and what time is it in UTC? (Priya)",
+  "lesson": "A timestamp ending in Z is in UTC, and \"the day\" depends on who is asking. Convert to the local time zone BEFORE you cut out the date, never after.",
+  "howToPrevent": "Store timestamps in UTC, but decide in one named place which time zone a \"day\" belongs to, and convert there. Test the hours around midnight and an evening hour that is already tomorrow in UTC.",
+  "whereItShowsUpAtWork": "Daily sales reports, \"orders today\" counters, billing cutoffs, subscription renewals and streak counters all group events by day. Cut the date out of a UTC timestamp and anyone far from London sees their evenings land on the wrong day.",
+  "bonusTests": "A bonus test checks that a garbage timestamp gives null instead of a crash. Fixing the time zone is not the whole story: one bad row in the data should not take down the whole report.",
+  "hypothesis": {
+    "where": [
+      "orderday",
+      "order_day",
+      "date",
+      "time",
+      "timestamp",
+      "toisostring",
+      "isoformat",
+      "utc",
+      "zone",
+      "offset",
+      "kitchen"
+    ],
+    "why": [
+      "utc",
+      "zone",
+      "offset",
+      "timezone",
+      "time zone",
+      "local",
+      "midnight",
+      "hours",
+      "convert",
+      "kitchen_utc",
+      "tomorrow"
+    ],
+    "good": "Your hypothesis pointed at time zones and at where the date is cut out, which is exactly where the bug was. Spotting that only the evening orders move is the clue that unlocks it.",
+    "partial": "You were close: part of your hypothesis matched the real cause. Notice which part you got right, because that instinct is worth trusting.",
+    "miss": "Your hunch was different from the real cause, and that is completely normal. Ruling things out is how debugging works. Compare your guess with the root cause above to sharpen your instincts for next time.",
+    "skipped": "You skipped the journal this time. Next time, even a one-line guess helps you debug faster, because it gives you something to confirm or rule out."
+  },
+  "languages": {
+    "js": {
+      "fileName": "report.js",
+      "buggy": "js/buggy.js",
+      "solution": "js/solution.js",
+      "tests": "js/tests.js",
+      "hints": [
+        "Read the failing test about the evening order. What day do you expect and what day do you get? Then look at the passing morning test. What is different about the time of day?",
+        "Convert one timestamp by hand. 2026-03-06T02:30:00Z is 02:30 in UTC. The kitchen is 6 hours behind (KITCHEN_UTC_OFFSET_HOURS). What time and day is it there? Then console.log(orderDay('2026-03-06T02:30:00Z')) and compare.",
+        "toISOString() always prints UTC. The constant KITCHEN_UTC_OFFSET_HOURS is declared at the top but never used, which is a big clue. The offset has to be applied to the time BEFORE you cut out the date.",
+        "Shift the timestamp by the offset first: add KITCHEN_UTC_OFFSET_HOURS * 60 * 60 * 1000 to its milliseconds, then build a Date from that and cut out the date. Then check the bonus: what happens when the timestamp is not a real date?"
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "KITCHEN_UTC_OFFSET_HOURS(?!\\s*=)|3600000|60\\s*\\*\\s*60|setUTCHours|timeZone",
+          "matches": true,
+          "feedback": "You converted the timestamp to the kitchen's time zone before taking the date. That is the root cause: the old code cut the date out of the UTC time, so evenings in Chicago already counted as tomorrow."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "KITCHEN_UTC_OFFSET_HOURS(?!\\s*=)|3600000|60\\s*\\*\\s*60|setUTCHours|timeZone",
+          "matches": false,
+          "feedback": "The code still cuts the date out of the UTC time. Take one failing timestamp and convert it by hand: what day is it for the kitchen? Is that the day your code returns?"
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "isNaN|try\\s*\\{|Invalid Date",
+          "matches": true,
+          "feedback": "Bonus find: you handled a timestamp that is not a real date, so one bad row cannot crash the report. Thinking about bad input is a real senior habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "isNaN|try\\s*\\{|Invalid Date",
+          "matches": false,
+          "feedback": "Tip: a bad timestamp such as \"not a time\" crashes the function. The bonus test checks that you get null back instead. Try catching the problem where the date is parsed."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 7
+      }
+    },
+    "python": {
+      "fileName": "report.py",
+      "buggy": "python/buggy.py",
+      "solution": "python/solution.py",
+      "tests": "python/tests.py",
+      "hints": [
+        "Read the failing test about the evening order. What day do you expect and what day do you get? Then look at the passing morning test. What is different about the time of day?",
+        "Convert one timestamp by hand. 2026-03-06T02:30:00Z is 02:30 in UTC. The kitchen is 6 hours behind (KITCHEN_UTC_OFFSET_HOURS). What time and day is it there? Then print(order_day('2026-03-06T02:30:00Z')) and compare.",
+        "The date is cut out of the UTC time, and the constant KITCHEN_UTC_OFFSET_HOURS is declared at the top but never used, which is a big clue. The offset has to be applied to the time BEFORE you cut out the date.",
+        "Shift the time first: add timedelta(hours=KITCHEN_UTC_OFFSET_HOURS) to it (import timedelta from datetime), then take .date(). Then check the bonus: what happens when the timestamp is not a real date?"
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "KITCHEN_UTC_OFFSET_HOURS(?!\\s*=)|timedelta|astimezone|timezone\\(",
+          "matches": true,
+          "feedback": "You converted the timestamp to the kitchen's time zone before taking the date. That is the root cause: the old code cut the date out of the UTC time, so evenings in Chicago already counted as tomorrow."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "KITCHEN_UTC_OFFSET_HOURS(?!\\s*=)|timedelta|astimezone|timezone\\(",
+          "matches": false,
+          "feedback": "The code still cuts the date out of the UTC time. Take one failing timestamp and convert it by hand: what day is it for the kitchen? Is that the day your code returns?"
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "\\bexcept\\b|\\btry:",
+          "matches": true,
+          "feedback": "Bonus find: you handled a timestamp that is not a real date, so one bad row cannot crash the report. Thinking about bad input is a real senior habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "\\bexcept\\b|\\btry:",
+          "matches": false,
+          "feedback": "Tip: a bad timestamp such as \"not a time\" crashes the function. The bonus test checks that you get null back instead. Try catching the problem where the date is parsed."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 7
+      }
+    }
+  }
+}

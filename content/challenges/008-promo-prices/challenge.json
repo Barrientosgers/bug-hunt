@@ -1,0 +1,142 @@
+{
+  "id": "008-promo-prices",
+  "number": 8,
+  "kind": "code",
+  "title": "Every promo makes the menu cheaper forever",
+  "character": "leo",
+  "difficulty": "easy",
+  "skill": "mutation",
+  "languageSpecific": null,
+  "ticket": {
+    "subject": "Menu prices keep dropping after a promo",
+    "body": "Hi! A tester applied the 10% promo to check it, and now the Burger shows $9.00 on the menu page for everybody, even after she removed the promo. When she applied it a second time the Burger went down to $8.10. Refreshing the page does not bring the old price back until the server restarts. Can someone look? (Leo, Customer Support)"
+  },
+  "briefing": "Today's skill is mutation. When something changes that you never meant to change, find who is holding the same object. Tip: ask whether the function changes the thing you gave it, or hands back a new one. Print the original before and after the call. (Priya)",
+  "lesson": "Objects and lists are shared, not copied: a function that edits its argument edits it for everybody holding it. Build a new object instead of changing the one you were given.",
+  "howToPrevent": "Return new objects instead of editing the ones you receive (map and the spread operator in JavaScript, dict copies and list comprehensions in Python). Add a test that checks the input is unchanged after the call, and one that calls the function twice.",
+  "whereItShowsUpAtWork": "Shared config objects, cached API responses, default arguments and state in UI frameworks (React will not re-render if you change state in place). Mutation bugs show up far from where they happen, and often only the second time a function is called.",
+  "bonusTests": "A bonus test checks that a promo over 100% never gives a negative price. Fixing the mutation is not the whole story: a typo like 110 in a promo setting should not pay customers to eat.",
+  "hypothesis": {
+    "where": [
+      "applypromo",
+      "apply_promo",
+      "menu",
+      "item",
+      "pricecents",
+      "price_cents",
+      "loop",
+      "for",
+      "argument",
+      "original"
+    ],
+    "why": [
+      "mutat",
+      "modif",
+      "changes the original",
+      "in place",
+      "same object",
+      "reference",
+      "shared",
+      "copy",
+      "overwrit",
+      "edits",
+      "side effect"
+    ],
+    "good": "Your hypothesis pointed at the function changing the menu it was given, which is exactly where the bug was. Asking \"who else holds this object?\" is the key question for mutation bugs.",
+    "partial": "You were close: part of your hypothesis matched the real cause. Notice which part you got right, because that instinct is worth trusting.",
+    "miss": "Your hunch was different from the real cause, and that is completely normal. Ruling things out is how debugging works. Compare your guess with the root cause above to sharpen your instincts for next time.",
+    "skipped": "You skipped the journal this time. Next time, even a one-line guess helps you debug faster, because it gives you something to confirm or rule out."
+  },
+  "languages": {
+    "js": {
+      "fileName": "promos.js",
+      "buggy": "js/buggy.js",
+      "solution": "js/solution.js",
+      "tests": "js/tests.js",
+      "hints": [
+        "Read the failing test 'applying a promo does not change the original menu'. What price do you expect on the original menu afterwards, and what do you get? Then look at the passing test about the discounted prices. What is right, and what is not?",
+        "Print the data: add console.log(menu[0].priceCents) before and after calling applyPromo(menu, 10), and call it twice. Which object changed, the one returned or the one you passed in? What does that tell you about the loop?",
+        "The loop writes to item.priceCents, and item is the SAME object that is in the caller's menu, not a copy. Copying the array with [...menu] is not enough: the items inside are still shared. You need new item objects.",
+        "Build new items instead of editing the old ones: return menu.map((item) => ({ ...item, priceCents: ... })). Then check the bonus: what does a percentOff of 110 do to the prices?"
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "\\.map\\(|\\.\\.\\.item|Object\\.assign\\(\\s*\\{\\s*\\}|structuredClone",
+          "matches": true,
+          "feedback": "You built new items instead of editing the ones passed in. That is the root cause: the old code overwrote each price on the shared menu, so the discount stuck around and stacked."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "\\.map\\(|\\.\\.\\.item|Object\\.assign\\(\\s*\\{\\s*\\}|structuredClone",
+          "matches": false,
+          "feedback": "The function still changes the menu it was given. Print the original menu before and after calling it. Did anything change? Then check whether you copied the list but still edit the same item objects."
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "Math\\.min|Math\\.max|percentOff\\s*>\\s*100|percentOff\\s*<\\s*0|clamp",
+          "matches": true,
+          "feedback": "Bonus find: you kept the percent between 0 and 100, so a typo in a promo setting cannot produce negative prices. Guarding the edges of your input is a great habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "Math\\.min|Math\\.max|percentOff\\s*>\\s*100|percentOff\\s*<\\s*0|clamp",
+          "matches": false,
+          "feedback": "Tip: a promo of 110% currently gives negative prices. The bonus test checks that prices never go below zero. Try limiting the percent to a sensible range."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 10
+      }
+    },
+    "python": {
+      "fileName": "promos.py",
+      "buggy": "python/buggy.py",
+      "solution": "python/solution.py",
+      "tests": "python/tests.py",
+      "hints": [
+        "Read the failing test 'applying a promo does not change the original menu'. What price do you expect on the original menu afterwards, and what do you get? Then look at the passing test about the discounted prices. What is right, and what is not?",
+        "Print the data: add print(menu[0][\"price_cents\"]) before and after calling apply_promo(menu, 10), and call it twice. Which object changed, the one returned or the one you passed in? What does that tell you about the loop?",
+        "The loop writes to item[\"price_cents\"], and item is the SAME dict that is in the caller's menu, not a copy. Copying the list with menu[:] or list(menu) is not enough: the dicts inside are still shared. You need new dicts.",
+        "Build new items instead of editing the old ones: return [{**item, \"price_cents\": ...} for item in menu]. Then check the bonus: what does a percent_off of 110 do to the prices?"
+      ],
+      "reviewRules": [
+        {
+          "id": "fixes-root",
+          "kind": "root-cause",
+          "pattern": "\\{\\s*\\*\\*item|dict\\(item\\)|item\\.copy\\(\\)|deepcopy|copy\\.copy",
+          "matches": true,
+          "feedback": "You built new items instead of editing the ones passed in. That is the root cause: the old code overwrote each price on the shared menu, so the discount stuck around and stacked."
+        },
+        {
+          "id": "still-broken",
+          "kind": "symptom",
+          "pattern": "\\{\\s*\\*\\*item|dict\\(item\\)|item\\.copy\\(\\)|deepcopy|copy\\.copy",
+          "matches": false,
+          "feedback": "The function still changes the menu it was given. Print the original menu before and after calling it. Did anything change? Then check whether you copied the list but still edit the same item objects."
+        },
+        {
+          "id": "bonus-found",
+          "kind": "bonus",
+          "pattern": "\\bmin\\(|\\bmax\\(|percent_off\\s*>\\s*100|percent_off\\s*<\\s*0|clamp",
+          "matches": true,
+          "feedback": "Bonus find: you kept the percent between 0 and 100, so a typo in a promo setting cannot produce negative prices. Guarding the edges of your input is a great habit."
+        },
+        {
+          "id": "bonus-tip",
+          "kind": "tip",
+          "pattern": "\\bmin\\(|\\bmax\\(|percent_off\\s*>\\s*100|percent_off\\s*<\\s*0|clamp",
+          "matches": false,
+          "feedback": "Tip: a promo of 110% currently gives negative prices. The bonus test checks that prices never go below zero. Try limiting the percent to a sensible range."
+        }
+      ],
+      "minimalChange": {
+        "maxLines": 10
+      }
+    }
+  }
+}
