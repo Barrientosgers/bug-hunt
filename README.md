@@ -136,13 +136,18 @@ loads them, and the mutation check checks them again in CI.
 
 ## The challenges so far
 
-| #   | Bug                                                          | Skill        |
-| --- | ------------------------------------------------------------ | ------------ |
-| 001 | The leaderboard puts "95" above "120" (strings, not numbers) | Data types   |
-| 002 | "Last 7 days" counts 8 days (off-by-one)                     | Loops        |
-| 003 | Free delivery is not free at exactly $25 (`>` vs `>=`)       | Conditions   |
-| 004 | The FIVEOFF promo shows `$NaN` (a missing `return`)          | Control flow |
-| 005 | Receipt totals are off by a tiny amount (floating-point)     | Math         |
+| #   | Bug                                                           | Skill        |
+| --- | ------------------------------------------------------------- | ------------ |
+| 001 | The leaderboard puts "95" above "120" (strings, not numbers)  | Data types   |
+| 002 | "Last 7 days" counts 8 days (off-by-one)                      | Loops        |
+| 003 | Free delivery is not free at exactly $25 (`>` vs `>=`)        | Conditions   |
+| 004 | The FIVEOFF promo shows `$NaN` (a missing `return`)           | Control flow |
+| 005 | Receipt totals are off by a tiny amount (floating-point)      | Math         |
+| 006 | The first item in the cart is never charged (loop index)      | Loops        |
+| 007 | Dinner orders land on tomorrow's report (UTC vs local time)   | Dates        |
+| 008 | A promo changes the shared menu prices (mutation)             | Mutation     |
+| 009 | "No tip" still charges 15% (a default that treats 0 as empty) | Data types   |
+| 010 | New restaurants show "NaN stars" (average of an empty list)   | Math         |
 
 Each one exists in both JavaScript and Python.
 
