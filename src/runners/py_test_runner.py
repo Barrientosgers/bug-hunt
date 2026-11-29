@@ -1,18 +1,22 @@
 """A tiny pytest-style test runner.
 
 Tests are plain functions named ``test_*`` that use plain ``assert``. Functions named
-``test_bonus_*`` are bonus tests (extra findings that never block "solved").
+``test_bonus_*`` are bonus tests (extra findings that never block "solved"). A test may be
+``async def``: it is awaited. (Inside a test, ``await`` first and then ``assert``.)
 
 Used in two places, so CI and the browser behave identically:
   * the verify script:  python3 -I py_test_runner.py  (JSON on stdin, JSON on stdout)
-  * Pyodide, inside a Web Worker:  run_tests(user_code, test_code)
+  * Pyodide, inside a Web Worker:  await run_tests_async(user_code, test_code)
+    (Pyodide's event loop cannot block, so there we await instead of calling asyncio.run)
 
 SAFETY: this executes untrusted code with ``exec``. Only run it in a Web Worker or a
 subprocess, never in the main page. Keep it compatible with Python 3.9+.
 """
 
 import ast
+import asyncio
 import contextlib
+import inspect
 import io
 import json
 import sys
@@ -89,7 +93,7 @@ def _explain_assertion(error, test_lines):
     return details
 
 
-def run_tests(user_code, test_code):
+async def run_tests_async(user_code, test_code):
     result = {"tests": [], "console": []}
     namespace = {"__name__": "bughunt_sandbox"}
     captured = _CappedWriter()
@@ -110,7 +114,10 @@ def run_tests(user_code, test_code):
                 continue
             outcome = {"name": name, "bonus": name.startswith("test_bonus_")}
             try:
-                fn()
+                if inspect.iscoroutinefunction(fn):
+                    await fn()
+                else:
+                    fn()
                 outcome["passed"] = True
             except AssertionError as error:
                 outcome["passed"] = False
@@ -122,6 +129,11 @@ def run_tests(user_code, test_code):
 
     result["console"] = captured.getvalue().splitlines()
     return result
+
+
+def run_tests(user_code, test_code):
+    """Blocking version, for the verify script (plain Python has a blocking event loop)."""
+    return asyncio.run(run_tests_async(user_code, test_code))
 
 
 if __name__ == "__main__":
