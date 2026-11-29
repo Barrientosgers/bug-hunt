@@ -8,10 +8,10 @@ Think "Wordle meets a real engineering job", with points and flags like TryHackM
 
 **The MVP is complete and live** (finished 2026-11-19): https://barrientosgers.github.io/bug-hunt/
 
-- 5 starter challenges, each in JavaScript and Python (001 leaderboard, 002 last 7 days, 003 free delivery, 004 FIVEOFF missing return, 005 money math).
+- 10 challenges, each in JavaScript and Python (001 leaderboard, 002 last 7 days, 003 free delivery, 004 FIVEOFF missing return, 005 money math, 006 cart total skips first item, 007 evening orders and time zones, 008 promo mutates menu, 009 no tip charged 15%, 010 average of empty ratings).
 - Daily bug (picked from the calendar date), practice library, progress page, first-visit intro, rewards (flag, XP, ranks, badges, streaks, share card), mentor (hints, stuck detection, code review).
 - CI runs the full gate on every push; the Deploy workflow publishes to GitHub Pages from `main` after the same gate.
-- Nothing required is left. See "Later" and "Challenge types roadmap" for what could come next (more challenges are the most useful next step: the daily bug repeats every 5 days).
+- Nothing required is left. See "Later" and "Challenge types roadmap" for what could come next (more challenges are the most useful next step: the daily bug repeats every 10 days; there is still no async challenge).
 
 ## How we work (ALWAYS follow)
 
@@ -168,6 +168,7 @@ Real debugging is a loop: **Reproduce → Locate → Fix → Prevent**. The MVP 
 - After any layout change, MEASURE the real element sizes in a real browser, and check the live site after the deploy. PR #21 (sticky run buttons) collapsed the Monaco editor to about 5px because of a `height: 100%` inside a flex item with no fixed height; it was fixed in #23. A blank screenshot is a symptom to investigate, not something to explain away.
 - Screenshots at a true phone width: use headless Chrome with device-metrics emulation (DevTools Protocol). Plain `--window-size` has a minimum width.
 - If a Deploy run fails with "Deployment failed, try again later" while the build job passed, it is a GitHub hiccup: re-run the failed job (`gh run rerun <id> --failed`).
+- Review rules are regexes tested on the buggy code too, so they can match COMMENTS. A rule for `is None` fired on the comment "it is None" in the buggy file; the mutation check caught it. Keep keywords out of comments that a rule looks for.
 - Keep one copy of small helpers (for example `plural` in `src/format.ts`); copy-pasted helpers drift.
 
 ## Commands
