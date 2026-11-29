@@ -100,6 +100,21 @@ describe('python runner', () => {
     expect(run.tests[1]).toMatchObject({ bonus: true, passed: true })
   })
 
+  it('awaits async tests', () => {
+    const run = runPythonTests(
+      'import asyncio\n\nasync def fetch(x):\n    await asyncio.sleep(0)\n    return x + 1\n',
+      'async def test_ok():\n    result = await fetch(1)\n    assert result == 2\n\n' +
+        'async def test_bad():\n    result = await fetch(1)\n    assert result == 5\n',
+    )
+    expect(run.tests[0]).toMatchObject({ name: 'test_ok', passed: true })
+    expect(run.tests[1]).toMatchObject({
+      name: 'test_bad',
+      passed: false,
+      got: '2',
+      expected: '5',
+    })
+  })
+
   it('reports a syntax error instead of crashing', () => {
     const run = runPythonTests('def broken(:\n', 'def test_x():\n    assert True\n')
     expect(run.error).toMatch(/SyntaxError/)
